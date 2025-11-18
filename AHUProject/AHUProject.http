@@ -1,0 +1,6 @@
+@AHUProject_HostAddress = http://localhost:5147
+
+GET {{AHUProject_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
