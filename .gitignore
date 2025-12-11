@@ -1,0 +1,21 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+*.log
+*.ldb
+*.mdf
+*.ldf
+
+# Publish output
+/out/
+/publish/
+
+# IIS folders
+wwwroot/
+
+# Secrets
+appsettings.Development.json
+appsettings.Local.json
