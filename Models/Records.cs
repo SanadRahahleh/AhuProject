@@ -9,8 +9,11 @@ namespace AHUProject.Models
         
         [Required(ErrorMessage = "Record Data is Required")]
         public string Data { get; set; }
-        public DateTime CreatedAt { get; set; }= DateTime.Now;
+        public DateTimeOffset CreatedAt { get; set; }= DateTime.Now;
+        public DateTimeOffset StartTime { get; set; }
+        public DateTimeOffset EndTime { get; set; }
         public int? SessionID { get; set; }
+
+
         public Sessions? Session { get; set; } //(One Record ↔ Many Agendas)
-                                               
         public ICollection<Agendas>? Agendas { get; set; } } }

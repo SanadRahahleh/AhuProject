@@ -7,8 +7,11 @@ using Microsoft.Extensions.DependencyInjection;
 using AHUProject.Controllers;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddDbContext<AHUProjectContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("AHUProjectContext") ?? throw new InvalidOperationException("Connection string 'AHUProjectContext' not found.")));
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")
+    )
+);
 
 
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -63,17 +66,15 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
 app.UseCors("AllowReact");
 
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.UseAuthorization();
 
 // Controllers
 app.MapControllers();
 
 app.UseStaticFiles(); // For Recorde
 
-app.Run();
+app.Run("http://0.0.0.0:5000");

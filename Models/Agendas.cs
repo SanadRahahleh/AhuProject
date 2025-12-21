@@ -13,7 +13,7 @@ namespace AHUProject.Models
 
 
 
-        public DateTime CreatedDate { get; set; } = DateTime.Now;
+        public DateTimeOffset CreatedDate { get; set; } = DateTime.Now;
 
 
 

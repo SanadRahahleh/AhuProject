@@ -7,7 +7,7 @@ namespace AHUProject.DTOs.AIReports
     {
         public int Id { get; set; }
         public string SessionTitle { get; set; }
-        public DateTime? SessionDate { get; set; }
+        public DateTimeOffset? SessionDate { get; set; }
         public string Summary { get; set; }
     }
 }

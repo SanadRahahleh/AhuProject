@@ -1,6 +1,5 @@
 ﻿using AHUProject.Data;
 using AHUProject.DTOs.AIReports;
-using AHUProject.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,22 +16,24 @@ namespace AHUProject.Controllers
             _context = context;
         }
 
-
-
         [HttpGet]
         public async Task<ActionResult<IEnumerable<AIReportsDto>>> GetReports()
         {
             var reports = await _context.PerformanceReports
-                .Include(r => r.Session)                  // نجيب الـ Session
-                .ThenInclude(s => s.Course)           // ومنه الكورس (للاسم)
+                .Include(r => r.Session)
+                    .ThenInclude(s => s.Course)
                 .OrderByDescending(r => r.Session.StartDate)
                 .Select(r => new AIReportsDto
                 {
                     Id = r.ID,
+
                     SessionTitle = r.Session.Course != null
                         ? r.Session.Course.Name
                         : "Unknown Session",
+
+                    // ✅ رجّع UTC دائمًا
                     SessionDate = r.Session.StartDate,
+
                     Summary = !string.IsNullOrEmpty(r.AIFeedback)
                         ? r.AIFeedback
                         : r.MissingTopics

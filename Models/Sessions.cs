@@ -23,9 +23,9 @@ namespace AHUProject.Models
 
 
 
-        public DateTime ?StartDate { get; set; }
+        public DateTimeOffset? StartDate { get; set; }
 
-        public DateTime ?EndDate { get; set; }
+        public DateTimeOffset? EndDate { get; set; }
 
 
 
