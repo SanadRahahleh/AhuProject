@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import "./login-page.css";
 import {
   EyeOpenIcon,
@@ -48,12 +48,17 @@ function LoginPage({ currentTheme, onToggleTheme }) {
       length: value.length >= 8 && value.length <= 32,
       capital: /[A-Z]/.test(value),
       number: /\d/.test(value),
-      symbol: /[!@#$%^&*]/.test(value),
+      symbol: /[!@#$%^&*(),.?":{}|<>]/.test(value),
       nonempty: /\S/.test(value),
     };
     setValidation(newValidation);
     return newValidation;
   };
+
+  // التحقق من كلمة المرور عند تحميل الصفحة لتحديث الواجهة مباشرة
+  useEffect(() => {
+    validatePassword(password);
+  }, []);
 
   const getPasswordError = (validation) => {
     if (!validation.nonempty) return "Please enter your password.";
@@ -81,8 +86,8 @@ function LoginPage({ currentTheme, onToggleTheme }) {
     const currentValidation = validatePassword(password);
     const allValid = Object.values(currentValidation).every(Boolean);
 
-    if (!allValid) {
-      setError(getPasswordError(currentValidation));
+    if (!password) {
+      setError("Please enter your password.");
       return;
     }
 
@@ -96,16 +101,13 @@ function LoginPage({ currentTheme, onToggleTheme }) {
 
     try {
       // إرسال الطلب للباك إند
-      const response = await axios.post(
-        "http://localhost:5000/api/FLogin/login",
-        {
-          email,
-          password,
-        }
-      );
+      const response = await axios.post("/api/FLogin/login", {
+        email: email.trim(),
+        password,
+      });
 
       // في حالة النجاح
-      localStorage.setItem("token", response.data.token); // تخزين التوكن الحقيقي
+      sessionStorage.setItem("token", response.data.token);
 
       if (rememberMe) {
         localStorage.setItem(
@@ -115,14 +117,12 @@ function LoginPage({ currentTheme, onToggleTheme }) {
       } else {
         localStorage.removeItem("rememberedUser");
       }
-
       navigate("/home");
     } catch (err) {
-      // Axios يضع رسالة الخطأ القادمة من السيرفر داخل err.response.data
-      const errorMessage =
-        err.response?.data?.message ||
-        "Email or password incorrect or server error.";
-      setError(errorMessage);
+      const msg = err.response?.data || "Email or password incorrect.";
+      setError(
+        typeof msg === "string" ? msg : "An error occurred during login."
+      );
     } finally {
       setIsLoading(false);
     }
@@ -180,22 +180,24 @@ function LoginPage({ currentTheme, onToggleTheme }) {
 
         <div className="input-group">
           <label htmlFor="password">Password</label>
-          <input
-            type={showPassword ? "text" : "password"}
-            id="password"
-            name="password"
-            autoComplete="current-password"
-            placeholder="Enter your password"
-            value={password}
-            onChange={handlePasswordChange}
-            required
-          />
-          <span
-            onClick={togglePasswordVisibility}
-            className={`password-toggle-icon ${isBlinking ? "blinking" : ""}`}
-          >
-            {showPassword ? <EyeOpenIcon /> : <EyeClosedIcon />}
-          </span>
+          <div className="password-wrapper">
+            <input
+              type={showPassword ? "text" : "password"}
+              id="password"
+              name="password"
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={handlePasswordChange}
+              required
+            />
+            <span
+              onClick={togglePasswordVisibility}
+              className={`password-toggle-icon ${isBlinking ? "blinking" : ""}`}
+            >
+              {showPassword ? <EyeOpenIcon /> : <EyeClosedIcon />}
+            </span>
+          </div>
         </div>
 
         <div className="options-group">
@@ -210,9 +212,9 @@ function LoginPage({ currentTheme, onToggleTheme }) {
             Remember me
           </label>
 
-          <a href="#" className="forgot-password">
+          <Link to="/forgot-password" className="forgot-password">
             Forgot password?
-          </a>
+          </Link>
         </div>
 
         {error && <p className="error-message">{error}</p>}

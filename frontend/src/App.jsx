@@ -8,6 +8,7 @@ import SessionsPage from "./pages/sessions/sessions-page.jsx";
 import ReportsPage from "./pages/reports/reports-page.jsx";
 import CoursePage from "./pages/courses/courses-page.jsx";
 import MainLayout from "./components/layout/main-layout.jsx";
+import ProtectedRoute from "./pages/login-page/ProtectedRoute.jsx";
 
 function App() {
   const [theme, setTheme] = useState("light");
@@ -25,13 +26,15 @@ function App() {
       <Routes>
         <Route path="/" element={<LoginPage onToggleTheme={toggleTheme} />} />
 
-        <Route element={<MainLayout onToggleTheme={toggleTheme} />}>
-          {/* الصفحة الرئيسية */}
-          <Route path="/home" element={<HomePage />} />
-          <Route path="/trainers" element={<TrainersPage />} />
-          <Route path="/sessions" element={<SessionsPage />} />
-          <Route path="/courses" element={<CoursePage />} />
-          <Route path="/reports" element={<ReportsPage />} />
+        {/* المسارات المحمية */}
+        <Route element={<ProtectedRoute />}>
+          <Route element={<MainLayout onToggleTheme={toggleTheme} />}>
+            <Route path="/home" element={<HomePage />} />
+            <Route path="/trainers" element={<TrainersPage />} />
+            <Route path="/sessions" element={<SessionsPage />} />
+            <Route path="/courses" element={<CoursePage />} />
+            <Route path="/reports" element={<ReportsPage />} />
+          </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
