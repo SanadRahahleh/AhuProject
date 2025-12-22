@@ -48,7 +48,6 @@ function LoginPage({ currentTheme, onToggleTheme }) {
       length: value.length >= 8 && value.length <= 32,
       capital: /[A-Z]/.test(value),
       number: /\d/.test(value),
-      symbol: /[!@#$%^&*(),.?":{}|<>]/.test(value),
       nonempty: /\S/.test(value),
     };
     setValidation(newValidation);
