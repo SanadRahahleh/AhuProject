@@ -30,7 +30,7 @@
 
 .add-btn:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(63, 114, 175, 0.4);
+    box-shadow: 0 8px 20px var(--color-shadow);
     animation: pulse 1.5s infinite;
 }
 
@@ -48,7 +48,6 @@
     width: 100%;
 }
 
-/* Hide headers for card view */
 .data-table thead {
     display: none;
 }
@@ -66,7 +65,7 @@
     border-radius: 24px;
     padding: 32px;
     box-shadow: 0 10px 30px -5px var(--color-shadow);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--color-border);
     transition: var(--transition-smooth);
     position: relative;
     overflow: hidden;
@@ -87,8 +86,11 @@
     color: var(--color-text-primary);
 }
 
+.dark .data-table td {
+    color: var(--color-primary-accent);
+}
+
 /* --- Column Specific Styling --- */
-/* 1: Trainer Name (Header) - Mapped to 2nd child in JSX */
 .data-table td:nth-child(2) {
     font-size: 1.5rem;
     font-weight: 800;
@@ -96,7 +98,11 @@
     order: -1;
 }
 
-/* 2: ID - Mapped to 1st child in JSX */
+
+.dark .data-table td:nth-child(2) {
+    color: white;
+}
+
 .data-table td:nth-child(1) {
     color: var(--color-text-secondary);
     font-size: 1.1rem;
@@ -104,14 +110,12 @@
     margin-bottom: 16px;
 }
 
-/* 3,4: Email & Phone */
 .data-table td:nth-child(3),
 .data-table td:nth-child(4) {
     color: var(--color-text-secondary);
     font-size: 0.95rem;
 }
 
-/* 6: Actions */
 .data-table td:last-child {
     margin-top: 20px;
     padding-top: 20px;
@@ -138,74 +142,43 @@
 }
 
 .action-btn {
-    padding: 10px 20px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
     border: none;
     border-radius: 8px;
     cursor: pointer;
     font-size: 0.9rem;
     font-weight: 600;
     transition: var(--transition-smooth);
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .edit-btn {
-    background-color: var(--color-bg);
-    color: var(--color-bg);
+    background-color: var(--color-primary-accent);
+    color: white;
 }
 
 .edit-btn:hover {
     background-color: var(--color-primary-accent);
     color: white;
+    opacity: 0.9;
     transform: translateY(-2px);
 }
 
 /* --- Delete Button Styles --- */
-.delete-button {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
+.delete-btn {
     background-color: var(--color-primary-accent);
-    border: none;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-    cursor: pointer;
-    transition: var(--transition-smooth);
-    overflow: hidden;
-    position: relative;
-}
-
-.delete-button svg {
-    width: 18px;
-    transition: var(--transition-smooth);
-    flex-shrink: 0;
-}
-
-.delete-button svg path {
-    fill: white;
-}
-
-.delete-button:hover {
-    width: 110px;
-    border-radius: 50px;
-    background-color: var(--color-border);
-}
-
-.delete-button::before {
     color: white;
-    font-size: 0.9rem;
-    opacity: 0;
-    max-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    transition: var(--transition-smooth);
 }
 
-.delete-button:hover::before {
-    opacity: 1;
-    max-width: 60px;
-    margin-right: 8px;
+.delete-btn:hover {
+    background-color: var(--color-invalid, #e74c3c) !important;
+    color: white;
+    opacity: 0.9;
+    transform: translateY(-2px);
 }
 
 /* --- Pagination Styling --- */
@@ -216,6 +189,7 @@
     margin-top: 48px;
     gap: 16px;
     width: 100%;
+    
 }
 
 .pagination button,
@@ -230,11 +204,10 @@
     font-weight: 700;
 }
 
-/* تنسيق الأزرار (إلغاء تأثير زر اللوجن) */
 .pagination button {
     width: 140px !important;
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
+    background-color: var(--color-primary-accent);
+    border: 1px solid var(--color-primary-accent);
     color: var(--color-text-primary);
     cursor: pointer;
     transition: var(--transition-smooth);
@@ -243,20 +216,21 @@
 }
 
 .pagination button:hover:not(:disabled) {
-    background-color: var(--color-primary-accent);
-    color: white;
-    border-color: var(--color-primary-accent);
+    opacity: 0.9;
     transform: translateY(-3px);
-    box-shadow: 0 8px 16px rgba(63, 114, 175, 0.3);
+    box-shadow: 0 8px 16px var(--color-shadow);
 }
 
 .pagination button:disabled {
-    opacity: 0.5;
+    background-color: var(--color-border);
+    border-color: var(--color-border);
+    color: white;
     cursor: not-allowed;
     box-shadow: none;
+    transform: none;
+    opacity: 0.7;
 }
 
-/* تنسيق النص اللي بالنص */
 .pagination span {
     background-color: transparent;
     color: var(--color-text-secondary);
@@ -265,7 +239,7 @@
     white-space: nowrap;
 }
 
-/* Modal Styles (نفس القديم) */
+/* Modal Styles */
 .modal-overlay {
     position: fixed;
     top: 0;
@@ -353,12 +327,12 @@
 }
 
 .input-error {
-    border-color: #e74c3c !important;
-    background-color: rgba(231, 76, 60, 0.05);
+    border-color: var(--color-invalid, #e74c3c) !important;
+    background-color: var(--color-error-bg, rgba(231, 76, 60, 0.05));
 }
 
 .error-text {
-    color: #e74c3c;
+    color: var(--color-invalid, #e74c3c);
     font-size: 0.8rem;
     font-weight: 600;
     margin-top: 4px;
@@ -377,19 +351,20 @@
     padding: 8px 16px;
     border-radius: 6px;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: var(--transition-smooth);
 }
 
 .cancel-btn {
-    border: 1px solid #e2e8f0;
-    color: #64748b;
+    border: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
     background: transparent;
     font-weight: 600;
 }
 
 .cancel-btn:hover {
-    background-color: #f1f5f9;
-    color: #334155;
+    background-color: var(--color-bg);
+    color: var(--color-text-primary);
+    border-color: var(--color-text-secondary);
 }
 
 .save-btn {

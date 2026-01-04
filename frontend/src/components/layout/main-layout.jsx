@@ -10,7 +10,26 @@ const MainLayout = ({ onToggleTheme }) => {
   const dropdownRef = useRef(null);
   const [userEmail, setUserEmail] = useState("bahaa@test.com");
 
-  // إغلاق القائمة عند النقر خارجها
+  const [isDark, setIsDark] = useState(
+    localStorage.getItem("theme") === "dark"
+  );
+
+  useEffect(() => {
+    if (isDark) {
+      document.body.classList.add("dark");
+      document.body.classList.remove("light");
+    } else {
+      document.body.classList.add("light");
+      document.body.classList.remove("dark");
+    }
+    localStorage.setItem("theme", isDark ? "dark" : "light");
+  }, [isDark]);
+
+  const handleThemeToggle = () => {
+    setIsDark((prev) => !prev);
+    if (onToggleTheme) onToggleTheme();
+  };
+
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -21,7 +40,6 @@ const MainLayout = ({ onToggleTheme }) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // محاولة جلب الإيميل من التخزين المحلي
   useEffect(() => {
     const storedUser = localStorage.getItem("rememberedUser");
     if (storedUser) {
@@ -42,67 +60,91 @@ const MainLayout = ({ onToggleTheme }) => {
 
   return (
     <div className="dashboard-container">
-      {/* السايد بار الثابت */}
       <Sidebar />
 
       <div className="content-wrapper">
-        {/* الهيدر الثابت */}
         <header
-          className="main-header"
           style={{
             display: "flex",
             justifyContent: "flex-end",
-            padding: "20px 40px",
+            alignItems: "center",
+            padding: "0 40px",
+            height: "80px",
             position: "sticky",
             top: 0,
-            zIndex: 90,
+            zIndex: 110,
             backgroundColor: "var(--color-bg)",
             borderBottom: "1px solid var(--color-border)",
+            backdropFilter: "blur(8px)",
           }}
         >
-          <div
-            className="header-actions"
-            style={{ display: "flex", alignItems: "center", gap: "20px" }}
+          <div 
+            style={{ 
+              display: "flex", 
+              alignItems: "center", 
+              gap: "16px",
+              height: "100%"
+            }}
           >
-            {/* Theme Toggle */}
+            
             <button
-              onClick={onToggleTheme}
-              className="theme-toggle-button"
-              style={{ position: "relative", top: "auto", right: "auto" }}
-            >
-              <ThemeToggleIcon />
-            </button>
-
-            {/* User Profile Placeholder */}
-            <div
-              className={`user-profile ${isDropdownOpen ? "active" : ""}`}
-              ref={dropdownRef}
+              onClick={handleThemeToggle}
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: "10px",
-                position: "relative",
+                justifyContent: "center",
+                width: "40px",
+                height: "40px",
+                borderRadius: "50%",
+                background: "transparent",
+                border: "1px solid var(--color-border)",
+                color: "var(--color-text-primary)",
+                padding: 0,
+                margin: 0,
+                cursor: "pointer",
+                transition: "all 0.2s ease",
+                position: "static"
               }}
+              title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            >
+              <ThemeToggleIcon isDark={isDark} />
+            </button>
+
+            <div
+              className={`user-profile ${isDropdownOpen ? "active" : ""}`}
+              ref={dropdownRef}
+              style={{ position: "relative" }}
             >
               <div
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: "10px",
+                  gap: "12px",
                   cursor: "pointer",
+                  padding: "4px 8px",
+                  borderRadius: "8px",
+                  height: "40px",
                 }}
               >
                 <div
                   className="avatar"
                   style={{
-                    width: "40px",
-                    height: "40px",
+                    width: "36px",
+                    height: "36px",
                     borderRadius: "50%",
-                    background: "#ccc",
+                    background: "var(--color-primary-accent)",
+                    color: "#fff",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: "1rem",
+                    fontWeight: "bold"
                   }}
-                ></div>
-                <span className="user-name" style={{ fontWeight: "bold" }}>
+                >
+                  A
+                </div>
+                <span className="user-name" style={{ fontWeight: "600", color: "var(--color-text-primary)" }}>
                   Admin
                 </span>
               </div>
@@ -139,9 +181,8 @@ const MainLayout = ({ onToggleTheme }) => {
           </div>
         </header>
 
-        {/* المحتوى المتغير (الصفحات) */}
         <div className="main-content">
-          <Outlet />
+          <Outlet context={{ isDark }} />
         </div>
       </div>
     </div>

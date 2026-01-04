@@ -124,3 +124,22 @@
     transform: translateY(0) scale(1);
   }
 }
+
+/* --- Theme Toggle Animation --- */
+.theme-toggle-button svg {
+  transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55); /* حركة مطاطية */
+}
+
+.theme-toggle-button:hover svg {
+  transform: rotate(15deg) scale(1.1);
+}
+
+.theme-toggle-button:active svg {
+  transform: scale(0.9);
+}
+
+/* في حالة الدارك مود، بنلف الأيقونة لفة كاملة */
+[data-theme="dark"] .theme-toggle-button svg,
+body.dark .theme-toggle-button svg {
+  transform: rotate(360deg);
+}

@@ -6,7 +6,6 @@ import { EditIcon } from "../../components/common/icons";
 import ConfirmationModal from "../../components/common/confirmation-modal";
 
 const TrainersPage = () => {
-  // استخدام البيانات من الـ Context بدلاً من State محلي
   const { trainers, setTrainers } = useData();
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -85,21 +84,23 @@ const TrainersPage = () => {
 
   const validateForm = () => {
     const newErrors = {};
-    const nameRegex = /^[a-zA-Z]+$/;
+    const nameRegex = /^[a-zA-Z\u0600-\u06FF\s]+$/;
     const phoneRegex = /^\d{10}$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!formData.firstName.trim())
       newErrors.firstName = "First name is required";
     else if (!nameRegex.test(formData.firstName))
-      newErrors.firstName = "English letters only, no spaces";
+      newErrors.firstName = "Letters only (Arabic or English)";
 
     if (!formData.lastName.trim()) newErrors.lastName = "Last name is required";
     else if (!nameRegex.test(formData.lastName))
-      newErrors.lastName = "English letters only, no spaces";
+      newErrors.lastName = "Letters only (Arabic or English)";
 
     if (!formData.email.trim()) newErrors.email = "Email is required";
-    else if (!formData.email.includes("@"))
-      newErrors.email = "Invalid email format (@ missing)";
+    else if (!emailRegex.test(formData.email))
+      newErrors.email = "Invalid email format";
+    
 
     if (!formData.phone.trim()) newErrors.phone = "Phone is required";
     else if (!phoneRegex.test(formData.phone))
@@ -131,14 +132,6 @@ const TrainersPage = () => {
       otherTrainers.some((t) => t.phone === formData.phone)
     ) {
       newErrors.phone = "Phone number already used!";
-    }
-    if (
-      !newErrors.lastName &&
-      otherTrainers.some(
-        (t) => t.lastName.toLowerCase() === formData.lastName.toLowerCase()
-      )
-    ) {
-      newErrors.lastName = "Last name already taken!";
     }
 
     setErrors(newErrors);
@@ -260,11 +253,18 @@ const TrainersPage = () => {
                       <EditIcon />
                     </button>
                     <button
-                      className="delete-button"
+                      className="action-btn delete-btn"
                       onClick={() => handleDelete(t.id)}
                     >
-                      <svg viewBox="0 0 448 512">
-                        <path d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z"></path>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        width="20"
+                        fill="currentColor"
+                      >
+                        <path d="M0 0h24v24H0V0z" fill="none" />
+                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
                       </svg>
                     </button>
                   </td>
@@ -330,36 +330,32 @@ const TrainersPage = () => {
                     )}
                   </div>
                   <div className="form-group form-row">
-                    <div className="form-col">
-                      <label>First Name</label>
-                      <input
-                        type="text"
-                        value={formData.firstName}
-                        onChange={(e) =>
-                          handleChange("firstName", e.target.value)
-                        }
-                        placeholder="First"
-                        className={errors.firstName ? "input-error" : ""}
-                      />
-                      {errors.firstName && (
-                        <span className="error-text">{errors.firstName}</span>
-                      )}
-                    </div>
-                    <div className="form-col">
-                      <label>Last Name</label>
-                      <input
-                        type="text"
-                        value={formData.lastName}
-                        onChange={(e) =>
-                          handleChange("lastName", e.target.value)
-                        }
-                        placeholder="Last"
-                        className={errors.lastName ? "input-error" : ""}
-                      />
-                      {errors.lastName && (
-                        <span className="error-text">{errors.lastName}</span>
-                      )}
-                    </div>
+                    <label>First Name</label>
+                    <input
+                      type="text"
+                      value={formData.firstName}
+                      onChange={(e) =>
+                        handleChange("firstName", e.target.value)
+                      }
+                      placeholder="First"
+                      className={errors.firstName ? "input-error" : ""}
+                    />
+                    {errors.firstName && (
+                      <span className="error-text">{errors.firstName}</span>
+                    )}
+                  </div>
+                  <div className="form-group form-row">
+                    <label>Last Name</label>
+                    <input
+                      type="text"
+                      value={formData.lastName}
+                      onChange={(e) => handleChange("lastName", e.target.value)}
+                      placeholder="Last"
+                      className={errors.lastName ? "input-error" : ""}
+                    />
+                    {errors.lastName && (
+                      <span className="error-text">{errors.lastName}</span>
+                    )}
                   </div>
                 </>
               )}
@@ -392,7 +388,7 @@ const TrainersPage = () => {
                   type="tel"
                   value={formData.phone}
                   onChange={(e) => handleChange("phone", e.target.value)}
-                  placeholder="079xxxxxxx"
+                  placeholder="07xxxxxxxx"
                   className={errors.phone ? "input-error" : ""}
                 />
                 {errors.phone && (

@@ -4,7 +4,6 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import LoginPage from "./pages/login-page/login-page.jsx";
 import HomePage from "./pages/home/home-page.jsx";
 import TrainersPage from "./pages/Trainers/trainers-page.jsx";
-import SessionsPage from "./pages/sessions/sessions-page.jsx";
 import ReportsPage from "./pages/reports/reports-page.jsx";
 import CoursePage from "./pages/courses/courses-page.jsx";
 import MainLayout from "./components/layout/main-layout.jsx";
@@ -26,13 +25,12 @@ function App() {
       <Routes>
         <Route path="/" element={<LoginPage onToggleTheme={toggleTheme} />} />
 
-        {/* المسارات المحمية */}
         <Route element={<ProtectedRoute />}>
           <Route element={<MainLayout onToggleTheme={toggleTheme} />}>
             <Route path="/home" element={<HomePage />} />
             <Route path="/trainers" element={<TrainersPage />} />
-            <Route path="/sessions" element={<SessionsPage />} />
             <Route path="/courses" element={<CoursePage />} />
+            <Route path="/AI-auto-fill" element={<CoursePage />} />
             <Route path="/reports" element={<ReportsPage />} />
           </Route>
         </Route>
