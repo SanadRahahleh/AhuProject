@@ -17,6 +17,25 @@ builder.Services.AddControllers();
 
 
 
+// The JWT signing key is a secret: it must come from user-secrets or the
+// Jwt__Key environment variable, never from a committed config file.
+var jwtKey = builder.Configuration["Jwt:Key"];
+if (string.IsNullOrWhiteSpace(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32)
+{
+    throw new InvalidOperationException(
+        "Jwt:Key is not configured (or is shorter than 32 bytes). " +
+        "Set it with 'dotnet user-secrets set \"Jwt:Key\" \"<long random value>\"' " +
+        "or the environment variable 'Jwt__Key'. See README.md.");
+}
+
+// Allow the React (Vite) dev server to call the API
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+        policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod());
+});
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -27,7 +46,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)
+                Encoding.UTF8.GetBytes(jwtKey)
             )
         };
     });
@@ -50,10 +69,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+app.UseCors("Frontend");
 app.UseAuthentication();
-app.UseAuthorization();
-
 app.UseAuthorization();
 
 // Controllers
